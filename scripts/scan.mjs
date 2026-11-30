@@ -74,4 +74,12 @@ const r2 = x => x == null ? null : +(+x).toPrecision(6);
 writeJ(path.join(OUT, 'signals.json'), { at: now, regime: res.regime.reg, signals: res.signals.map(s => ({ id: s.id, sym: s.sym, playbook: s.playbook, entry: s.entry, stop: s.stop, tp1: s.tp1, tp2: s.tp2, lots: s.lots, rr: r2(s.rr), validUntil: s.validUntil })),
   smc: res.smc.map(a => ({ sym: a.sym, signal: a.signal, zone: a.zone ? [a.zone.lo, a.zone.hi] : null, why: a.why })), sectors: res.sectors.map(s => ({ name: s.name, status: s.status, score: r2(s.score) })), early: res.earlyMovers.map(e => ({ sym: e.sym, score: e.score })) });
 console.log(`regime ${res.regime.reg} · ${res.rs.length} stocks · ${res.signals.length} signals · ${res.messages.length} messages · ${sent} sent to Telegram`);
+console.log(`IHSG ${E.fp(res.btcSeries.c.at(-1))} · regime ${res.regime.reg}${res.regime.confirmed ? '' : ' (unconfirmed)'} · breadth ${res.regime.breadth ? res.regime.breadth.pct.toFixed(0) + '%' : 'n/a'}`);
+console.log('RS top 10: ' + res.rs.slice(0, 10).map(r => `${r.sym} ${r.score.toFixed(1)}${r.pass ? '✓' : ''}`).join(', '));
+console.log('sectors: ' + res.sectors.map(s => `${s.name}=${s.status}`).join(', '));
+console.log('early watch: ' + res.earlyMovers.map(e => `${e.sym} ${e.score}`).join(', '));
+console.log('SMC: ' + res.smc.map(a => `${a.sym}:${a.signal}`).join(', '));
+for (const s of res.signals) console.log(`SIGNAL ${s.sym} ${s.playbook} entry ${s.entry} stop ${s.stop} tp1 ${s.tp1} tp2 ${s.tp2} · ${s.lots} lot · R:R ${s.rr.toFixed(2)}`);
+for (const r of res.rejected.slice(0, 10)) console.log(`rejected ${r.sym} ${r.playbook}: ${r.why}`);
+console.log('excluded: ' + res.excluded.map(x => `${x.sym} (${x.why})`).join('; '));
 if (res.warnings.length) console.log('warnings: ' + res.warnings.join(' | '));
