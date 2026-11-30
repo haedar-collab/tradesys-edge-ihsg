@@ -1,0 +1,70 @@
+name: Update BEI data & deploy
+
+on:
+  schedule:
+    # Jam UTC (WIB = UTC+7). GitHub bisa menunda cron 5–30 menit.
+    - cron: '20 2-8 * * 1-5'   # 09:20–15:20 WIB, tiap jam (bar H1 yang sudah close)
+    - cron: '40 9 * * 1-5'     # 16:40 WIB, setelah penutupan (bar D1 final)
+    - cron: '30 11 * * 1-5'    # 18:30 WIB, cadangan EOD
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q "yfinance>=0.2.54" pandas requests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Restore alert state (Telegram dedupe, locked plans)
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: tei-state-${{ github.run_id }}
+          restore-keys: tei-state-
+      - name: Download data Yahoo Finance
+        run: python scripts/fetch_data.py
+      - name: Scan & Telegram
+        run: node scripts/scan.mjs
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+      - name: Save alert state
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: tei-state-${{ github.run_id }}
+      - name: Susun situs
+        run: cp index.html engine.js dataio.js manifest.webmanifest icon.svg _site/ && touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
