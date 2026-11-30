@@ -1,5 +1,7 @@
 # Tradesys Edge IDX · Web App Gratis
 
+**Live:** https://haedar-collab.github.io/tradesys-edge-ihsg/
+
 Versi saham BEI dari **Tradesys Edge Crypto**: regime IHSG + relative strength vs IHSG + rotasi sektor + zona SMC, **long only**, swing (Weekly bias → Daily plan → 1H trigger). Tab, jurnal, review, edge check, backtest, dan alert sama dengan versi crypto; mesinnya disesuaikan dengan mikrostruktur BEI.
 
 > Hanya **sinyal dan alert**. Tidak ada koneksi ke broker dan tidak pernah memasang order. Bukan nasihat keuangan.
@@ -19,10 +21,10 @@ Jadwal data (WIB): tiap jam 09:20–15:20, lalu 16:40 dan 18:30. Data Yahoo untu
 
 ## Cara pasang
 
-1. Buat repo **publik** baru, mis. `tradesys-ihsg`, lalu upload semua file (termasuk folder `.github`, `config`, `scripts`).
+1. Buat repo **publik** baru, mis. `tradesys-edge-ihsg`, lalu upload semua file (termasuk folder `.github`, `config`, `scripts`).
 2. **Settings → Pages → Source: GitHub Actions**.
 3. **Actions → Update BEI data & deploy → Run workflow** (run pertama ±10–15 menit: OHLCV + fundamental ±156 saham).
-4. Buka `https://<user>.github.io/tradesys-ihsg/`. Di HP: menu browser → *Add to Home screen*.
+4. Buka `https://<user>.github.io/tradesys-edge-ihsg/`. Di HP: menu browser → *Add to Home screen*.
 5. Telegram 24 jam (opsional): **Settings → Secrets and variables → Actions** → `TG_TOKEN` (dari @BotFather) dan `TG_CHAT`.
 6. Setelah mengubah parameter/universe di aplikasi: **Settings → Telegram alerts (GitHub) → Download config.json**, upload ke `config/config.json` agar scan GitHub memakai parameter yang sama.
 
