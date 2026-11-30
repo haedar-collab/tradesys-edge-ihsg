@@ -228,7 +228,8 @@ def _text_pass(s):
     s = s.replace("Tradesys Edge Crypto", "Tradesys Edge IDX").replace("TRADESYS EDGE CRYPTO", "TRADESYS EDGE IDX")
     # timeframe chain: Weekly→Monthly, Daily(bias)→Weekly, 4H→Daily
     for a in ["Weekly trend", "weekly trend", "Weekly resistance", "weekly resistance", "Weekly highs", "weekly EMA10", "weekly swing high", "Weekly swing high", "WEEKLY RES", "Weekly ${esc(s.weeklyTrend", "Weekly ${s.weeklyTrend", "Weekly ${esc(a.weekly"]:
-        s = s.replace(a, a.replace("Weekly", "@@MON@@").replace("weekly", "@@mon@@").replace("WEEKLY", "@@MONU@@"))
+        # only the label word changes; field names such as s.weeklyTrend stay as the engine emits them
+        s = s.replace(a, a.replace("Weekly", "@@MON@@", 1) if a.startswith("Weekly ${") else a.replace("Weekly", "@@MON@@").replace("weekly", "@@mon@@").replace("WEEKLY", "@@MONU@@"))
     s = s.replace('["Weekly",W', '["@@MON@@",W').replace('<b>W</b> ${esc(a.weekly.trend)}', '<b>M</b> ${esc(a.weekly.trend)}')
     for a in ["Daily bias", "Daily support", "Daily resistance", "Daily swing", "on Daily</summary>", '"Daily")}', '["Daily",a.htf', "bullish Daily", "Daily bias", "a recent Daily swing"]:
         s = s.replace(a, a.replace("Daily", "@@WK@@"))
@@ -317,5 +318,8 @@ d["pat"] = [[p[0], sah(p[1])] + p[2:] for p in d["pat"]]
 d["ex"].update(json.loads((HERE / "i18n_idx.json").read_text()))
 html = html[:m.start(1)] + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + html[m.end(1):]
 print("i18n dropped", drop)
+# guard: the text pass must never rename engine field names
+for bad in ["monthlyTrend", "a.monthly", "s.monthly", "monthlyWarn", "stockDaily("]:
+    if bad in html: raise SystemExit(f"text pass renamed a code identifier: {bad}")
 OUT.write_text(html)
 print("ok", len(html))

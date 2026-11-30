@@ -1597,7 +1597,7 @@ function renderSignals(){
       <div class="small">TP3: ${esc(s.tp3)}</div>
       <div class="reasons">${(s.reasons||[]).map(r=>`<span class="chip">${esc(r)}</span>`).join("")}</div>
       ${s.zoneQ||s.supplyWarn?`<div class="small muted">Zone quality: ${esc(s.zoneQ||"–")}${s.supplyWarn?` · <span class="warn-t">${esc(s.supplyWarn)}</span>`:""}</div>`:""}
-      ${s.trigger?`<div class="small"><span class="chip ${/^1H/.test(s.trigger)?"acc":""}">Trigger: ${esc(s.trigger)}</span>${s.stop1h!=null?` <span class="muted">aggressive 1H stop ${fp(s.stop1h)} (optional)</span>`:""}${s.weeklyTrend?` <span class="chip">Monthly ${esc(s.monthlyTrend.toLowerCase())}</span>`:""}</div>`:""}
+      ${s.trigger?`<div class="small"><span class="chip ${/^1H/.test(s.trigger)?"acc":""}">Trigger: ${esc(s.trigger)}</span>${s.stop1h!=null?` <span class="muted">aggressive 1H stop ${fp(s.stop1h)} (optional)</span>`:""}${s.weeklyTrend?` <span class="chip">Monthly ${esc(s.weeklyTrend.toLowerCase())}</span>`:""}</div>`:""}
       ${s.notes&&s.notes.length?`<div class="muted small">${esc(s.notes.join(" · "))}</div>`:""}
       ${PLAN["exec_"+s.playbook]?`<div><div class="label">Execution rules</div><div class="exec">${esc(PLAN["exec_"+s.playbook])}</div></div>`:""}
       <div id="btc-${esc(s.id)}">${btBox(s)}</div>
